@@ -1,0 +1,1 @@
+cd cms_hrm_web && npx lint-staged

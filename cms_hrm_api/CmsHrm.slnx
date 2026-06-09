@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CmsHrm.API/CmsHrm.API.csproj" />
+    <Project Path="src/CmsHrm.Application/CmsHrm.Application.csproj" />
+    <Project Path="src/CmsHrm.Domain/CmsHrm.Domain.csproj" />
+    <Project Path="src/CmsHrm.Infrastructure/CmsHrm.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CmsHrm.IntegrationTests/CmsHrm.IntegrationTests.csproj" />
+    <Project Path="tests/CmsHrm.UnitTests/CmsHrm.UnitTests.csproj" />
+  </Folder>
+</Solution>

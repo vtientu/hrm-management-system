@@ -1,0 +1,26 @@
+# Root node_modules (husky, commitlint devDependencies)
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Logs
+logs/
+*.log
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# .NET build artifacts (also covered by cms_hrm_api/.gitignore)
+cms_hrm_api/src/**/bin/
+cms_hrm_api/src/**/obj/
+cms_hrm_api/tests/**/bin/
+cms_hrm_api/tests/**/obj/
