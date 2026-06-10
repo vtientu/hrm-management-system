@@ -1,7 +1,10 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using CmsHrm.API.Middleware;
 using CmsHrm.Application;
 using CmsHrm.Infrastructure;
+using CmsHrm.Infrastructure.Persistence;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -25,7 +28,9 @@ try
     builder.Services.AddApplicationServices();
     builder.Services.AddInfrastructureServices(builder.Configuration);
 
-    builder.Services.AddControllers();
+    builder.Services.AddControllers()
+        .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    builder.Services.AddProblemDetails();
     builder.Services.AddOpenApi();
 
     var jwtSecret = builder.Configuration["Jwt:Secret"]
@@ -58,6 +63,15 @@ try
     });
 
     var app = builder.Build();
+
+    // Seed initial data if database is empty
+    using (var scope = app.Services.CreateScope())
+    {
+        var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        try { await seeder.SeedAsync(); }
+        catch (Exception ex) { logger.LogWarning(ex, "Database seeding failed, will retry on next startup"); }
+    }
 
     app.UseMiddleware<GlobalExceptionMiddleware>();
 

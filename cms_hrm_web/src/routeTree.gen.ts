@@ -9,50 +9,167 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as AuthIndexRouteImport } from './routes/_auth.index'
+import { Route as AuthEmployeesRouteImport } from './routes/_auth.employees'
+import { Route as AuthDepartmentsRouteImport } from './routes/_auth.departments'
+import { Route as AuthEmployeesEmployeeIdRouteImport } from './routes/_auth.employees.$employeeId'
 
-const IndexRoute = IndexRouteImport.update({
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthIndexRoute = AuthIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthEmployeesRoute = AuthEmployeesRouteImport.update({
+  id: '/employees',
+  path: '/employees',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthDepartmentsRoute = AuthDepartmentsRouteImport.update({
+  id: '/departments',
+  path: '/departments',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthEmployeesEmployeeIdRoute = AuthEmployeesEmployeeIdRouteImport.update({
+  id: '/$employeeId',
+  path: '/$employeeId',
+  getParentRoute: () => AuthEmployeesRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AuthIndexRoute
+  '/login': typeof LoginRoute
+  '/departments': typeof AuthDepartmentsRoute
+  '/employees': typeof AuthEmployeesRouteWithChildren
+  '/employees/$employeeId': typeof AuthEmployeesEmployeeIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/departments': typeof AuthDepartmentsRoute
+  '/employees': typeof AuthEmployeesRouteWithChildren
+  '/': typeof AuthIndexRoute
+  '/employees/$employeeId': typeof AuthEmployeesEmployeeIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_auth': typeof AuthRouteWithChildren
+  '/login': typeof LoginRoute
+  '/_auth/departments': typeof AuthDepartmentsRoute
+  '/_auth/employees': typeof AuthEmployeesRouteWithChildren
+  '/_auth/': typeof AuthIndexRoute
+  '/_auth/employees/$employeeId': typeof AuthEmployeesEmployeeIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/departments'
+    | '/employees'
+    | '/employees/$employeeId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/login' | '/departments' | '/employees' | '/' | '/employees/$employeeId'
+  id:
+    | '__root__'
+    | '/_auth'
+    | '/login'
+    | '/_auth/departments'
+    | '/_auth/employees'
+    | '/_auth/'
+    | '/_auth/employees/$employeeId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRouteWithChildren
+  LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth/': {
+      id: '/_auth/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/employees': {
+      id: '/_auth/employees'
+      path: '/employees'
+      fullPath: '/employees'
+      preLoaderRoute: typeof AuthEmployeesRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/departments': {
+      id: '/_auth/departments'
+      path: '/departments'
+      fullPath: '/departments'
+      preLoaderRoute: typeof AuthDepartmentsRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/employees/$employeeId': {
+      id: '/_auth/employees/$employeeId'
+      path: '/$employeeId'
+      fullPath: '/employees/$employeeId'
+      preLoaderRoute: typeof AuthEmployeesEmployeeIdRouteImport
+      parentRoute: typeof AuthEmployeesRoute
     }
   }
 }
 
+interface AuthEmployeesRouteChildren {
+  AuthEmployeesEmployeeIdRoute: typeof AuthEmployeesEmployeeIdRoute
+}
+
+const AuthEmployeesRouteChildren: AuthEmployeesRouteChildren = {
+  AuthEmployeesEmployeeIdRoute: AuthEmployeesEmployeeIdRoute,
+}
+
+const AuthEmployeesRouteWithChildren = AuthEmployeesRoute._addFileChildren(
+  AuthEmployeesRouteChildren,
+)
+
+interface AuthRouteChildren {
+  AuthDepartmentsRoute: typeof AuthDepartmentsRoute
+  AuthEmployeesRoute: typeof AuthEmployeesRouteWithChildren
+  AuthIndexRoute: typeof AuthIndexRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthDepartmentsRoute: AuthDepartmentsRoute,
+  AuthEmployeesRoute: AuthEmployeesRouteWithChildren,
+  AuthIndexRoute: AuthIndexRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AuthRoute: AuthRouteWithChildren,
+  LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

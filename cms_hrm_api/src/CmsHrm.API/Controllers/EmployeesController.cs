@@ -1,4 +1,6 @@
+using CmsHrm.Application.Common.Models;
 using CmsHrm.Application.Features.Employees.Commands;
+using CmsHrm.Application.Features.Employees.Dtos;
 using CmsHrm.Application.Features.Employees.Queries;
 using CmsHrm.Domain.Enums;
 using MediatR;
@@ -19,14 +21,19 @@ public class EmployeesController(IMediator mediator) : ControllerBase
         [FromQuery] EmployeeStatus? status = null, CancellationToken ct = default)
     {
         var result = await mediator.Send(new GetEmployeesQuery(page, pageSize, search, departmentId, status), ct);
-        return Ok(result);
+        return Ok(new ApiPagedResponse<EmployeeDto>(
+            result.Items,
+            new PaginationMeta(result.Page, result.PageSize, result.TotalCount, result.TotalPages)
+        ));
     }
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
     {
         var result = await mediator.Send(new GetEmployeeByIdQuery(id), ct);
-        return result.Succeeded ? Ok(result.Data) : NotFound(new { result.Error });
+        return result.Succeeded
+            ? Ok(new ApiResponse<EmployeeDetailDto>(result.Data!))
+            : Problem(detail: result.Error, statusCode: 404, title: "Not Found");
     }
 
     [HttpPost]
@@ -34,16 +41,18 @@ public class EmployeesController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateEmployeeCommand command, CancellationToken ct)
     {
         var result = await mediator.Send(command, ct);
-        return result.Succeeded ? CreatedAtAction(nameof(GetById), new { id = result.Data }, new { id = result.Data }) : BadRequest(new { result.Error });
+        return result.Succeeded
+            ? CreatedAtAction(nameof(GetById), new { id = result.Data }, new ApiResponse<object>(new { id = result.Data }))
+            : Problem(detail: result.Error, statusCode: 400, title: "Bad Request");
     }
 
     [HttpPut("{id:guid}")]
     [Authorize(Roles = "Admin,HrManager")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateEmployeeCommand command, CancellationToken ct)
     {
-        if (id != command.Id) return BadRequest(new { Error = "ID không khớp." });
+        if (id != command.Id) return Problem(detail: "ID không khớp.", statusCode: 400, title: "Bad Request");
         var result = await mediator.Send(command, ct);
-        return result.Succeeded ? NoContent() : BadRequest(new { result.Error });
+        return result.Succeeded ? NoContent() : Problem(detail: result.Error, statusCode: 400, title: "Bad Request");
     }
 
     [HttpDelete("{id:guid}")]
@@ -51,6 +60,6 @@ public class EmployeesController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
         var result = await mediator.Send(new DeleteEmployeeCommand(id), ct);
-        return result.Succeeded ? NoContent() : BadRequest(new { result.Error });
+        return result.Succeeded ? NoContent() : Problem(detail: result.Error, statusCode: 400, title: "Bad Request");
     }
 }

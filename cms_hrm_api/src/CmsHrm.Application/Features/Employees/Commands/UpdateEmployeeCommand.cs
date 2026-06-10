@@ -41,7 +41,8 @@ public class UpdateEmployeeCommandHandler(IAppDbContext db)
         employee.LastName = request.LastName;
         employee.Email = request.Email;
         employee.PhoneNumber = request.PhoneNumber;
-        employee.DateOfBirth = request.DateOfBirth;
+        // JSON date strings come in as DateTimeKind.Unspecified; Npgsql requires UTC for timestamptz columns
+        employee.DateOfBirth = DateTime.SpecifyKind(request.DateOfBirth, DateTimeKind.Utc);
         employee.Gender = request.Gender;
         employee.Address = request.Address;
         employee.Status = request.Status;

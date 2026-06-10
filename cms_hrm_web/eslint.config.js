@@ -19,9 +19,19 @@ export default defineConfig([
       globals: globals.browser,
     },
     rules: {
-      // TanStack Router co-locates `Route` constant with page components (by design)
       // shadcn/ui exports `buttonVariants` (cva constant) alongside `Button` component
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+    },
+  },
+  {
+    // TanStack Router: `Route = createFileRoute(...)({...})` is a function-call result, not a
+    // recognized constant expression. Routes are HMR-managed by the router, not react-refresh.
+    //
+    // shadcn/ui: generated files export variant helpers (e.g. `buttonVariants = cva(...)`)
+    // alongside components. cva() returns a function, so allowConstantExport doesn't apply.
+    files: ['src/routes/**/*.tsx', 'src/components/ui/**/*.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
     },
   },
 ])

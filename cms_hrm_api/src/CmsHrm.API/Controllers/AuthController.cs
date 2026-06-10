@@ -1,3 +1,4 @@
+using CmsHrm.Application.Common.Models;
 using CmsHrm.Application.Features.Auth.Commands;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -14,7 +15,9 @@ public class AuthController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> Login([FromBody] LoginCommand command, CancellationToken ct)
     {
         var result = await mediator.Send(command, ct);
-        return result.Succeeded ? Ok(result.Data) : Unauthorized(new { result.Error });
+        return result.Succeeded
+            ? Ok(new ApiResponse<object>(result.Data!))
+            : Problem(detail: result.Error, statusCode: 401, title: "Unauthorized");
     }
 
     [HttpPost("refresh")]
@@ -22,7 +25,9 @@ public class AuthController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> Refresh([FromBody] RefreshTokenCommand command, CancellationToken ct)
     {
         var result = await mediator.Send(command, ct);
-        return result.Succeeded ? Ok(result.Data) : Unauthorized(new { result.Error });
+        return result.Succeeded
+            ? Ok(new ApiResponse<object>(result.Data!))
+            : Problem(detail: result.Error, statusCode: 401, title: "Unauthorized");
     }
 
     [HttpPost("users")]
@@ -30,6 +35,8 @@ public class AuthController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> CreateUser([FromBody] CreateUserCommand command, CancellationToken ct)
     {
         var result = await mediator.Send(command, ct);
-        return result.Succeeded ? CreatedAtAction(null, new { id = result.Data }) : BadRequest(new { result.Error });
+        return result.Succeeded
+            ? CreatedAtAction(null, new ApiResponse<object>(new { id = result.Data }))
+            : Problem(detail: result.Error, statusCode: 400, title: "Bad Request");
     }
 }

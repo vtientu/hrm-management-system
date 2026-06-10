@@ -19,6 +19,10 @@ logs/
 .env.local
 .env.*.local
 
+# .NET sensitive config (never commit credentials)
+cms_hrm_api/**/appsettings.Development.json
+cms_hrm_api/**/appsettings.Local.json
+
 # .NET build artifacts (also covered by cms_hrm_api/.gitignore)
 cms_hrm_api/src/**/bin/
 cms_hrm_api/src/**/obj/

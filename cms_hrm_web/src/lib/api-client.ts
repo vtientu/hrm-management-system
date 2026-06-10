@@ -1,6 +1,7 @@
 import axios from 'axios'
 import type { InternalAxiosRequestConfig } from 'axios'
 import { useAuthStore } from '@/store/auth-store'
+import type { ApiResponse, LoginResponse } from '@/types/api'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000'
 
@@ -60,12 +61,12 @@ apiClient.interceptors.response.use(
     isRefreshing = true
 
     try {
-      const { data } = await axios.post(`${BASE_URL}/api/auth/refresh`, {
+      const { data } = await axios.post<ApiResponse<LoginResponse>>(`${BASE_URL}/api/auth/refresh`, {
         refreshToken,
       })
-      setAccessToken(data.accessToken)
-      flushQueue(data.accessToken)
-      original.headers.Authorization = `Bearer ${data.accessToken}`
+      setAccessToken(data.data.accessToken)
+      flushQueue(data.data.accessToken)
+      original.headers.Authorization = `Bearer ${data.data.accessToken}`
       return apiClient(original)
     } catch (refreshError) {
       flushQueue(null, refreshError)

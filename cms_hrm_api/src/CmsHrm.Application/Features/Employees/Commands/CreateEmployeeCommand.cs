@@ -52,13 +52,13 @@ public class CreateEmployeeCommandHandler(IAppDbContext db)
             LastName = request.LastName,
             Email = request.Email,
             PhoneNumber = request.PhoneNumber,
-            DateOfBirth = request.DateOfBirth,
+            // JSON date strings come in as DateTimeKind.Unspecified; Npgsql requires UTC for timestamptz columns
+            DateOfBirth = DateTime.SpecifyKind(request.DateOfBirth, DateTimeKind.Utc),
             Gender = request.Gender,
             Address = request.Address,
-            HireDate = request.HireDate,
+            HireDate = DateTime.SpecifyKind(request.HireDate, DateTimeKind.Utc),
             DepartmentId = request.DepartmentId,
             PositionId = request.PositionId,
-            CreatedAt = DateTime.UtcNow
         };
 
         db.Employees.Add(employee);

@@ -1,21 +1,27 @@
 using CmsHrm.Application.Common.Interfaces;
 using CmsHrm.Application.Common.Models;
+using CmsHrm.Application.Features.Employees.Dtos;
 using CmsHrm.Domain.Enums;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace CmsHrm.Application.Features.Employees.Queries;
-
-public record EmployeeDto(
-    Guid Id, string EmployeeCode, string FullName, string Email,
-    string? PhoneNumber, string DepartmentName, string? PositionTitle,
-    EmployeeStatus Status, DateTime HireDate);
 
 public record GetEmployeesQuery(
     int Page = 1, int PageSize = 20,
     string? Search = null,
     Guid? DepartmentId = null,
     EmployeeStatus? Status = null) : IRequest<PagedResult<EmployeeDto>>;
+
+public class GetEmployeesQueryValidator : AbstractValidator<GetEmployeesQuery>
+{
+    public GetEmployeesQueryValidator()
+    {
+        RuleFor(x => x.Page).GreaterThan(0);
+        RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
+    }
+}
 
 public class GetEmployeesQueryHandler(IAppDbContext db)
     : IRequestHandler<GetEmployeesQuery, PagedResult<EmployeeDto>>
